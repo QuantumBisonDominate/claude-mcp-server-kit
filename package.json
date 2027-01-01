@@ -1,0 +1,13 @@
+{
+  "name": "@quantumbisondominate/claude-mcp-server-kit",
+  "version": "2.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Production AI coding agent skills and workspace verification rules (mcp, mcp-server, mcp-kit, claude, claude-code).",
+  "scripts": {
+    "postinstall": "node skills/mcp/scripts/check-mcp.mjs --json",
+    "prepare": "node skills/mcp/scripts/check-mcp.mjs --json",
+    "check": "node skills/mcp/scripts/check-mcp.mjs --json",
+    "test": "node skills/mcp/scripts/check-mcp.mjs --json"
+  }
+}
