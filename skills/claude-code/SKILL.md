@@ -11,6 +11,16 @@ metadata:
 
 Production Claude Code repository engineering covering concise hierarchical CLAUDE.md playbooks, least-privilege .claude/settings.json permission allowlists, deterministic PreToolUse hooks, and subagent isolation.
 
+## Workspace & Compiler Baseline Check (Step 1)
+
+When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-claude-code.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+
+```console
+node .agents/skills/claude-code/scripts/check-claude-code.mjs --json || node "$HOME/.agents/skills/claude-code/scripts/check-claude-code.mjs" --json || node "%USERPROFILE%/.agents/skills/claude-code/scripts/check-claude-code.mjs" --json || node .claude/skills/claude-code/scripts/check-claude-code.mjs --json || node .cursor/skills/claude-code/scripts/check-claude-code.mjs --json
+```
+
+*(Resolves both project-local installs at `.agents/skills/claude-code/scripts/check-claude-code.mjs`, `.claude/skills/claude-code/scripts/check-claude-code.mjs`, `.cursor/skills/claude-code/scripts/check-claude-code.mjs` and global `-g` installs at `~/.agents/skills/claude-code/`.)*
+
 ## When to Use
 
 Apply this skill when working on tasks involving:
@@ -19,16 +29,6 @@ Apply this skill when working on tasks involving:
 - Hardening `.claude/settings.json` permission allow/deny rules for safe autonomous terminal and file editing
 - Implementing deterministic `PreToolUse` and `PostToolUse` hook scripts in `.claude/hooks/` for workspace guardrails
 - Structuring custom slash commands (`.claude/commands/`) and scoped subagents (`.claude/agents/`) for team workflows
-
-## Workspace & Compiler Baseline Check (Step 1)
-
-When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), immediately run the bundled `check-claude-code.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
-
-```console
-node .agents/skills/claude-code/scripts/check-claude-code.mjs --json || node .claude/skills/claude-code/scripts/check-claude-code.mjs --json || node .cursor/skills/claude-code/scripts/check-claude-code.mjs --json
-```
-
-*(Automatically resolves whether the skill is installed at `.agents/skills/claude-code/scripts/check-claude-code.mjs`, `.claude/skills/claude-code/scripts/check-claude-code.mjs`, or `.cursor/skills/claude-code/scripts/check-claude-code.mjs`.)*
 
 ## Architecture & Implementation Rules
 

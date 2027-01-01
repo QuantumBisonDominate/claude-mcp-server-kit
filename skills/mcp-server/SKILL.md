@@ -11,6 +11,16 @@ metadata:
 
 Production MCP server implementation covering `McpServer` tool/resource registration, strict Zod input validation, tool behavior annotations, symlink-safe workspace jails, and pure stderr logging over stdio.
 
+## Workspace & Compiler Baseline Check (Step 1)
+
+When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-mcp-server.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+
+```console
+node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --json || node "$HOME/.agents/skills/mcp-server/scripts/check-mcp-server.mjs" --json || node "%USERPROFILE%/.agents/skills/mcp-server/scripts/check-mcp-server.mjs" --json || node .claude/skills/mcp-server/scripts/check-mcp-server.mjs --json || node .cursor/skills/mcp-server/scripts/check-mcp-server.mjs --json
+```
+
+*(Resolves both project-local installs at `.agents/skills/mcp-server/scripts/check-mcp-server.mjs`, `.claude/skills/mcp-server/scripts/check-mcp-server.mjs`, `.cursor/skills/mcp-server/scripts/check-mcp-server.mjs` and global `-g` installs at `~/.agents/skills/mcp-server/`.)*
+
 ## When to Use
 
 Apply this skill when working on tasks involving:
@@ -19,16 +29,6 @@ Apply this skill when working on tasks involving:
 - Declaring strict Zod input schemas and accurate `readOnlyHint`/`destructiveHint` annotations on MCP tools
 - Preventing stdout JSON-RPC corruption by routing all MCP server diagnostics exclusively to `process.stderr`
 - Hardening workspace-access MCP servers with canonical `realpath` containment, symlink rejection, and byte read caps
-
-## Workspace & Compiler Baseline Check (Step 1)
-
-When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), immediately run the bundled `check-mcp-server.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
-
-```console
-node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --json || node .claude/skills/mcp-server/scripts/check-mcp-server.mjs --json || node .cursor/skills/mcp-server/scripts/check-mcp-server.mjs --json
-```
-
-*(Automatically resolves whether the skill is installed at `.agents/skills/mcp-server/scripts/check-mcp-server.mjs`, `.claude/skills/mcp-server/scripts/check-mcp-server.mjs`, or `.cursor/skills/mcp-server/scripts/check-mcp-server.mjs`.)*
 
 ## Architecture & Implementation Rules
 

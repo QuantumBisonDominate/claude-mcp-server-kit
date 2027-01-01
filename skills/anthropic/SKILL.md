@@ -11,6 +11,16 @@ metadata:
 
 Production Anthropic Messages API integration in TypeScript covering pinned Claude model snapshots, ephemeral prompt caching, strict tool-choice structured extraction, stop_reason handling, and abort budgets.
 
+## Workspace & Compiler Baseline Check (Step 1)
+
+When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-anthropic.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+
+```console
+node .agents/skills/anthropic/scripts/check-anthropic.mjs --json || node "$HOME/.agents/skills/anthropic/scripts/check-anthropic.mjs" --json || node "%USERPROFILE%/.agents/skills/anthropic/scripts/check-anthropic.mjs" --json || node .claude/skills/anthropic/scripts/check-anthropic.mjs --json || node .cursor/skills/anthropic/scripts/check-anthropic.mjs --json
+```
+
+*(Resolves both project-local installs at `.agents/skills/anthropic/scripts/check-anthropic.mjs`, `.claude/skills/anthropic/scripts/check-anthropic.mjs`, `.cursor/skills/anthropic/scripts/check-anthropic.mjs` and global `-g` installs at `~/.agents/skills/anthropic/`.)*
+
 ## When to Use
 
 Apply this skill when working on tasks involving:
@@ -19,16 +29,6 @@ Apply this skill when working on tasks involving:
 - Reducing input tokens cost and latency via `cache_control: { type: 'ephemeral' }` prompt caching breakpoints
 - Enforcing deterministic structured JSON outputs via strict tool definitions and forced `tool_choice`
 - Handling Anthropic `stop_reason` states (`end_turn`, `tool_use`, `max_tokens`, `refusal`) and rate-limit retries cleanly
-
-## Workspace & Compiler Baseline Check (Step 1)
-
-When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), immediately run the bundled `check-anthropic.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
-
-```console
-node .agents/skills/anthropic/scripts/check-anthropic.mjs --json || node .claude/skills/anthropic/scripts/check-anthropic.mjs --json || node .cursor/skills/anthropic/scripts/check-anthropic.mjs --json
-```
-
-*(Automatically resolves whether the skill is installed at `.agents/skills/anthropic/scripts/check-anthropic.mjs`, `.claude/skills/anthropic/scripts/check-anthropic.mjs`, or `.cursor/skills/anthropic/scripts/check-anthropic.mjs`.)*
 
 ## Architecture & Implementation Rules
 

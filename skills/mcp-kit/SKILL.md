@@ -11,6 +11,16 @@ metadata:
 
 Production Model Context Protocol (MCP) server kit implementing strict Zod tool contracts, symlink-safe workspace path confinement, structured `isError` responses, and clean stdio JSON-RPC framing.
 
+## Workspace & Compiler Baseline Check (Step 1)
+
+When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-mcp-kit.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+
+```console
+node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json || node "$HOME/.agents/skills/mcp-kit/scripts/check-mcp-kit.mjs" --json || node "%USERPROFILE%/.agents/skills/mcp-kit/scripts/check-mcp-kit.mjs" --json || node .claude/skills/mcp-kit/scripts/check-mcp-kit.mjs --json || node .cursor/skills/mcp-kit/scripts/check-mcp-kit.mjs --json
+```
+
+*(Resolves both project-local installs at `.agents/skills/mcp-kit/scripts/check-mcp-kit.mjs`, `.claude/skills/mcp-kit/scripts/check-mcp-kit.mjs`, `.cursor/skills/mcp-kit/scripts/check-mcp-kit.mjs` and global `-g` installs at `~/.agents/skills/mcp-kit/`.)*
+
 ## When to Use
 
 Apply this skill when working on tasks involving:
@@ -19,16 +29,6 @@ Apply this skill when working on tasks involving:
 - Enforcing strict Zod input validation and canonical `realpath` directory containment on filesystem MCP tools
 - Preventing JSON-RPC stdio stream corruption by routing all server diagnostics exclusively to `process.stderr`
 - Designing read-only vs mutating MCP tool annotations, byte limits, and machine-readable `isError` payloads
-
-## Workspace & Compiler Baseline Check (Step 1)
-
-When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), immediately run the bundled `check-mcp-kit.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
-
-```console
-node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json || node .claude/skills/mcp-kit/scripts/check-mcp-kit.mjs --json || node .cursor/skills/mcp-kit/scripts/check-mcp-kit.mjs --json
-```
-
-*(Automatically resolves whether the skill is installed at `.agents/skills/mcp-kit/scripts/check-mcp-kit.mjs`, `.claude/skills/mcp-kit/scripts/check-mcp-kit.mjs`, or `.cursor/skills/mcp-kit/scripts/check-mcp-kit.mjs`.)*
 
 ## Architecture & Implementation Rules
 
