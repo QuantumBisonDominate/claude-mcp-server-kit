@@ -16,10 +16,10 @@ Production MCP server implementation covering `McpServer` tool/resource registra
 When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-mcp-server.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
 
 ```console
-node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --json || node "$HOME/.agents/skills/mcp-server/scripts/check-mcp-server.mjs" --json || node "%USERPROFILE%/.agents/skills/mcp-server/scripts/check-mcp-server.mjs" --json || node .claude/skills/mcp-server/scripts/check-mcp-server.mjs --json || node .cursor/skills/mcp-server/scripts/check-mcp-server.mjs --json
+node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --json
 ```
 
-*(Resolves both project-local installs at `.agents/skills/mcp-server/scripts/check-mcp-server.mjs`, `.claude/skills/mcp-server/scripts/check-mcp-server.mjs`, `.cursor/skills/mcp-server/scripts/check-mcp-server.mjs` and global `-g` installs at `~/.agents/skills/mcp-server/`.)*
+*(If installed under Claude Code or Cursor project paths, run `node .claude/skills/mcp-server/scripts/check-mcp-server.mjs --json` or `node .cursor/skills/mcp-server/scripts/check-mcp-server.mjs --json`; for global `-g` installs, run `node <skill-dir>/scripts/check-mcp-server.mjs --json` using the directory of this `SKILL.md` file.)*
 
 ## When to Use
 

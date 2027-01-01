@@ -16,10 +16,10 @@ Production Anthropic Messages API integration in TypeScript covering pinned Clau
 When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-anthropic.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
 
 ```console
-node .agents/skills/anthropic/scripts/check-anthropic.mjs --json || node "$HOME/.agents/skills/anthropic/scripts/check-anthropic.mjs" --json || node "%USERPROFILE%/.agents/skills/anthropic/scripts/check-anthropic.mjs" --json || node .claude/skills/anthropic/scripts/check-anthropic.mjs --json || node .cursor/skills/anthropic/scripts/check-anthropic.mjs --json
+node .agents/skills/anthropic/scripts/check-anthropic.mjs --json
 ```
 
-*(Resolves both project-local installs at `.agents/skills/anthropic/scripts/check-anthropic.mjs`, `.claude/skills/anthropic/scripts/check-anthropic.mjs`, `.cursor/skills/anthropic/scripts/check-anthropic.mjs` and global `-g` installs at `~/.agents/skills/anthropic/`.)*
+*(If installed under Claude Code or Cursor project paths, run `node .claude/skills/anthropic/scripts/check-anthropic.mjs --json` or `node .cursor/skills/anthropic/scripts/check-anthropic.mjs --json`; for global `-g` installs, run `node <skill-dir>/scripts/check-anthropic.mjs --json` using the directory of this `SKILL.md` file.)*
 
 ## When to Use
 
