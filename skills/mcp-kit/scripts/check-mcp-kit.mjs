@@ -4,6 +4,7 @@
 // Repository Baseline Suite: QuantumBisonDominate/claude-mcp-server-kit (edition 72e2f8c10bbd)
 import fs from 'node:fs';
 import path from 'node:path';
+import strictest from '@tsconfig/strictest';
 
 const SKILL_SLUG = "mcp-kit";
 const SKILL_TITLE = "MCP Kit";

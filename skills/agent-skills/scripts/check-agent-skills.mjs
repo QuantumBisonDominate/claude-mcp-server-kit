@@ -4,6 +4,7 @@
 // Repository Baseline Suite: QuantumBisonDominate/claude-mcp-server-kit (edition 0d3e285c730b)
 import fs from 'node:fs';
 import path from 'node:path';
+import strictest from '@tsconfig/strictest';
 
 const SKILL_SLUG = "agent-skills";
 const SKILL_TITLE = "Agent Skills";
