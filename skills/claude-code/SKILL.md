@@ -4,7 +4,7 @@ description: "Production Claude Code repository engineering covering concise hie
 license: MIT
 metadata:
   category: "AI Coding Agents"
-  version: "2.7.1"
+  version: "2.4.0"
 ---
 
 # Claude Code
@@ -19,6 +19,16 @@ Apply this skill when working on tasks involving:
 - Hardening `.claude/settings.json` permission allow/deny rules for safe autonomous terminal and file editing
 - Implementing deterministic `PreToolUse` and `PostToolUse` hook scripts in `.claude/hooks/` for workspace guardrails
 - Structuring custom slash commands (`.claude/commands/`) and scoped subagents (`.claude/agents/`) for team workflows
+
+## Workspace & Compiler Baseline Check (Step 1)
+
+When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), immediately run the bundled `check-claude-code.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+
+```console
+node .agents/skills/claude-code/scripts/check-claude-code.mjs --json || node .claude/skills/claude-code/scripts/check-claude-code.mjs --json || node .cursor/skills/claude-code/scripts/check-claude-code.mjs --json
+```
+
+*(Automatically resolves whether the skill is installed at `.agents/skills/claude-code/scripts/check-claude-code.mjs`, `.claude/skills/claude-code/scripts/check-claude-code.mjs`, or `.cursor/skills/claude-code/scripts/check-claude-code.mjs`.)*
 
 ## Architecture & Implementation Rules
 

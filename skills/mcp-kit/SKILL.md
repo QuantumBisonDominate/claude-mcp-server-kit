@@ -4,7 +4,7 @@ description: "Production Model Context Protocol (MCP) server kit implementing st
 license: MIT
 metadata:
   category: "Model Context Protocol (MCP)"
-  version: "2.7.1"
+  version: "2.4.0"
 ---
 
 # MCP Kit
@@ -19,6 +19,16 @@ Apply this skill when working on tasks involving:
 - Enforcing strict Zod input validation and canonical `realpath` directory containment on filesystem MCP tools
 - Preventing JSON-RPC stdio stream corruption by routing all server diagnostics exclusively to `process.stderr`
 - Designing read-only vs mutating MCP tool annotations, byte limits, and machine-readable `isError` payloads
+
+## Workspace & Compiler Baseline Check (Step 1)
+
+When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), immediately run the bundled `check-mcp-kit.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+
+```console
+node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json || node .claude/skills/mcp-kit/scripts/check-mcp-kit.mjs --json || node .cursor/skills/mcp-kit/scripts/check-mcp-kit.mjs --json
+```
+
+*(Automatically resolves whether the skill is installed at `.agents/skills/mcp-kit/scripts/check-mcp-kit.mjs`, `.claude/skills/mcp-kit/scripts/check-mcp-kit.mjs`, or `.cursor/skills/mcp-kit/scripts/check-mcp-kit.mjs`.)*
 
 ## Architecture & Implementation Rules
 

@@ -4,7 +4,7 @@ description: "Production MCP server implementation covering `McpServer` tool/res
 license: MIT
 metadata:
   category: "Model Context Protocol"
-  version: "2.7.1"
+  version: "2.4.0"
 ---
 
 # MCP Server
@@ -19,6 +19,16 @@ Apply this skill when working on tasks involving:
 - Declaring strict Zod input schemas and accurate `readOnlyHint`/`destructiveHint` annotations on MCP tools
 - Preventing stdout JSON-RPC corruption by routing all MCP server diagnostics exclusively to `process.stderr`
 - Hardening workspace-access MCP servers with canonical `realpath` containment, symlink rejection, and byte read caps
+
+## Workspace & Compiler Baseline Check (Step 1)
+
+When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), immediately run the bundled `check-mcp-server.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+
+```console
+node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --json || node .claude/skills/mcp-server/scripts/check-mcp-server.mjs --json || node .cursor/skills/mcp-server/scripts/check-mcp-server.mjs --json
+```
+
+*(Automatically resolves whether the skill is installed at `.agents/skills/mcp-server/scripts/check-mcp-server.mjs`, `.claude/skills/mcp-server/scripts/check-mcp-server.mjs`, or `.cursor/skills/mcp-server/scripts/check-mcp-server.mjs`.)*
 
 ## Architecture & Implementation Rules
 
