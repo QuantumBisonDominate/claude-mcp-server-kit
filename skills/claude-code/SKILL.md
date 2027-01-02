@@ -1,6 +1,6 @@
 ---
 name: claude-code
-description: "Production Claude Code repository engineering covering concise hierarchical CLAUDE.md playbooks, least-privilege .claude/settings.json permission allowlists, deterministic PreToolUse hooks, and subagent isolation (run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --json` first to inspect workspace baseline)"
+description: "Production Claude Code repository engineering covering concise hierarchical CLAUDE.md playbooks, least-privilege .claude/settings.json permission allowlists, deterministic PreToolUse hooks, and subagent isolation."
 license: MIT
 metadata:
   category: "AI Coding Agents"
@@ -11,15 +11,19 @@ metadata:
 
 Production Claude Code repository engineering covering concise hierarchical CLAUDE.md playbooks, least-privilege .claude/settings.json permission allowlists, deterministic PreToolUse hooks, and subagent isolation.
 
-## Workspace & Compiler Baseline Check (Step 1)
+## Quick Start
 
-When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-claude-code.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+Install this skill and inspect the current workspace baseline:
+
+```console
+npx -y skills add QuantumBisonDominate/claude-mcp-server-kit@claude-code -y && node .agents/skills/claude-code/scripts/check-claude-code.mjs --json
+```
+
+To inspect an existing workspace where the skill is already installed (under `.agents/skills/claude-code/scripts/check-claude-code.mjs`, `.cursor/skills/claude-code/scripts/check-claude-code.mjs`, or `.claude/skills/claude-code/scripts/check-claude-code.mjs`), run the read-only baseline check from the project root:
 
 ```console
 node .agents/skills/claude-code/scripts/check-claude-code.mjs --json
 ```
-
-*(If installed under Claude Code or Cursor project paths, run `node .claude/skills/claude-code/scripts/check-claude-code.mjs --json` or `node .cursor/skills/claude-code/scripts/check-claude-code.mjs --json`; for global `-g` installs, run `node <skill-dir>/scripts/check-claude-code.mjs --json` using the directory of this `SKILL.md` file.)*
 
 ## When to Use
 

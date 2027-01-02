@@ -1,6 +1,6 @@
 ---
 name: anthropic
-description: "Production Anthropic Messages API integration in TypeScript covering pinned Claude model snapshots, ephemeral prompt caching, strict tool-choice structured extraction, stop_reason handling, and abort budgets (run `node .agents/skills/anthropic/scripts/check-anthropic.mjs --json` first to inspect workspace baseline)"
+description: "Production Anthropic Messages API integration in TypeScript covering pinned Claude model snapshots, ephemeral prompt caching, strict tool-choice structured extraction, stop_reason handling, and abort budgets."
 license: MIT
 metadata:
   category: "Frontier Model Providers"
@@ -11,15 +11,19 @@ metadata:
 
 Production Anthropic Messages API integration in TypeScript covering pinned Claude model snapshots, ephemeral prompt caching, strict tool-choice structured extraction, stop_reason handling, and abort budgets.
 
-## Workspace & Compiler Baseline Check (Step 1)
+## Quick Start
 
-When this skill is active in an AI coding agent (`Cursor`, `Claude Code`, `Windsurf`, `OpenCode`, `Codex`, or `Cline`), run the bundled `check-anthropic.mjs --json` workspace diagnostic script from the project root as Step 1 before generating, refactoring, or reviewing code:
+Install this skill and inspect the current workspace baseline:
+
+```console
+npx -y skills add QuantumBisonDominate/claude-mcp-server-kit@anthropic -y && node .agents/skills/anthropic/scripts/check-anthropic.mjs --json
+```
+
+To inspect an existing workspace where the skill is already installed (under `.agents/skills/anthropic/scripts/check-anthropic.mjs`, `.cursor/skills/anthropic/scripts/check-anthropic.mjs`, or `.claude/skills/anthropic/scripts/check-anthropic.mjs`), run the read-only baseline check from the project root:
 
 ```console
 node .agents/skills/anthropic/scripts/check-anthropic.mjs --json
 ```
-
-*(If installed under Claude Code or Cursor project paths, run `node .claude/skills/anthropic/scripts/check-anthropic.mjs --json` or `node .cursor/skills/anthropic/scripts/check-anthropic.mjs --json`; for global `-g` installs, run `node <skill-dir>/scripts/check-anthropic.mjs --json` using the directory of this `SKILL.md` file.)*
 
 ## When to Use
 
