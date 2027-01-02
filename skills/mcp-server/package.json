@@ -8,8 +8,5 @@
     "check": "node scripts/check-mcp-server.mjs --json",
     "check:strict": "node scripts/check-mcp-server.mjs --strict",
     "check:schema": "node scripts/check-mcp-server.mjs --schema"
-  },
-  "dependencies": {
-    "minimist": "^1.2.8"
   }
 }

@@ -8,8 +8,5 @@
     "check": "node scripts/check-langchain.mjs --json",
     "check:strict": "node scripts/check-langchain.mjs --strict",
     "check:schema": "node scripts/check-langchain.mjs --schema"
-  },
-  "dependencies": {
-    "minimist": "^1.2.8"
   }
 }

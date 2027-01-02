@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 // check-claude.mjs — Bespoke workspace & architecture diagnostic inspector for `claude` (Claude)
 // Stack: Python / Anthropic SDK (anthropic) Extended Thinking & Tool Loop
-// Repository Baseline Suite: QuantumBisonDominate/claude-mcp-server-kit (edition dc001b935bf8)
+// Repository Baseline Suite: QuantumBisonDominate/claude-mcp-agent-skills (edition 48146b253f12)
 import fs from 'node:fs';
 import path from 'node:path';
-import minimist from 'minimist';
 
 const SKILL_SLUG = "claude";
 const SKILL_TITLE = "Claude";
 const STACK_LABEL = "Python / Anthropic SDK (anthropic) Extended Thinking & Tool Loop";
 const SCRIPT_NAME = "check-claude.mjs";
-const REPO_BASELINE_SUITE = "QuantumBisonDominate/claude-mcp-server-kit#claude@dc001b935bf8";
+const REPO_BASELINE_SUITE = "QuantumBisonDominate/claude-mcp-agent-skills#claude@48146b253f12";
 const REFERENCE_TARGET_FILE = "src/ai/claude_tool_runner.py";
 const MAX_READ_BYTES = 256 * 1024;
 const SKIP_DIRS = new Set(['node_modules', '.git', 'target', '.venv', 'venv', 'dist', 'build', '.next']);
@@ -26,14 +25,28 @@ const BOUNDED_MAX_TURNS_AND_TOOL_OUTPUT_CAP_RE = /\bMAX_TOOL_OUTPUT_CHARS\b[\s\S
 const NO_TEMPERATURE_WITH_EXTENDED_THINKING_HYGIENE_ANTI_RE = /thinking\s*=\s*\{[^}]*\}[\s\S]{0,80}temperature\s*=\s*0\.[1-9]/;
 
 function parseArgs(argv) {
-  const parsed = minimist(argv, { boolean: ['json', 'strict', 'schema'], string: ['cwd'] });
-  const rawCwd = parsed.cwd || (Array.isArray(parsed._) && parsed._[0]) || process.cwd();
-  return {
-    json: Boolean(parsed.json),
-    strict: Boolean(parsed.strict),
-    schema: Boolean(parsed.schema),
-    cwd: path.resolve(String(rawCwd)),
-  };
+  let json = false;
+  let strict = false;
+  let schema = false;
+  let cwd = process.cwd();
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--json') {
+      json = true;
+    } else if (arg === '--strict') {
+      strict = true;
+    } else if (arg === '--schema') {
+      schema = true;
+    } else if (arg === '--cwd' && i + 1 < argv.length) {
+      cwd = path.resolve(argv[i + 1]);
+      i += 1;
+    } else if (arg.startsWith('--cwd=')) {
+      cwd = path.resolve(arg.slice('--cwd='.length));
+    } else if (!arg.startsWith('-')) {
+      cwd = path.resolve(arg);
+    }
+  }
+  return { json, strict, schema, cwd };
 }
 
 function resolveWorkspaceRoot(inputDir) {

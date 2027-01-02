@@ -8,8 +8,5 @@
     "check": "node scripts/check-anthropic.mjs --json",
     "check:strict": "node scripts/check-anthropic.mjs --strict",
     "check:schema": "node scripts/check-anthropic.mjs --schema"
-  },
-  "dependencies": {
-    "minimist": "^1.2.8"
   }
 }
