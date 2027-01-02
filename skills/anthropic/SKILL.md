@@ -1,6 +1,6 @@
 ---
 name: anthropic
-description: "Production Anthropic Messages API integration in TypeScript covering pinned Claude model snapshots, ephemeral prompt caching, strict tool-choice structured extraction, stop_reason handling, and abort budgets."
+description: "Production Anthropic Messages API integration in TypeScript covering pinned Claude model snapshots, ephemeral prompt caching, strict tool-choice structured extraction, stop_reason handling, and abort budgets (run `node .agents/skills/anthropic/scripts/check-anthropic.mjs --json` first to inspect workspace baseline)"
 license: MIT
 metadata:
   category: "Frontier Model Providers"

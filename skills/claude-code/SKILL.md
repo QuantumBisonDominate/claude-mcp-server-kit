@@ -1,6 +1,6 @@
 ---
 name: claude-code
-description: "Production Claude Code repository engineering covering concise hierarchical CLAUDE.md playbooks, least-privilege .claude/settings.json permission allowlists, deterministic PreToolUse hooks, and subagent isolation."
+description: "Production Claude Code repository engineering covering concise hierarchical CLAUDE.md playbooks, least-privilege .claude/settings.json permission allowlists, deterministic PreToolUse hooks, and subagent isolation (run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --json` first to inspect workspace baseline)"
 license: MIT
 metadata:
   category: "AI Coding Agents"

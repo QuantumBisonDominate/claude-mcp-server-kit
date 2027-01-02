@@ -1,6 +1,6 @@
 ---
 name: mcp-server
-description: "Production MCP server implementation covering `McpServer` tool/resource registration, strict Zod input validation, tool behavior annotations, symlink-safe workspace jails, and pure stderr logging over stdio."
+description: "Production MCP server implementation covering `McpServer` tool/resource registration, strict Zod input validation, tool behavior annotations, symlink-safe workspace jails, and pure stderr logging over stdio (run `node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --json` first to inspect workspace baseline)"
 license: MIT
 metadata:
   category: "Model Context Protocol"

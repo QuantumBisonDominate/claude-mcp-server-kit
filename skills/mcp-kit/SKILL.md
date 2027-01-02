@@ -1,6 +1,6 @@
 ---
 name: mcp-kit
-description: "Production Model Context Protocol (MCP) server kit implementing strict Zod tool contracts, symlink-safe workspace path confinement, structured `isError` responses, and clean stdio JSON-RPC framing."
+description: "Production Model Context Protocol (MCP) server kit implementing strict Zod tool contracts, symlink-safe workspace path confinement, structured `isError` responses, and clean stdio JSON-RPC framing (run `node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json` first to inspect workspace baseline)"
 license: MIT
 metadata:
   category: "Model Context Protocol (MCP)"
