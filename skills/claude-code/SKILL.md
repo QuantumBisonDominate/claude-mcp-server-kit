@@ -1,25 +1,25 @@
 ---
 name: claude-code
-description: "Production Claude Code repository engineering covering concise hierarchical CLAUDE.md playbooks, least-privilege .claude/settings.json permission allowlists, deterministic PreToolUse hooks, and subagent isolation. Includes bundled read-only workspace baseline inspector (`node .agents/skills/claude-code/scripts/check-claude-code.mjs --json`)."
+description: "Production Claude Code workspace convention engineering covering concise hierarchical CLAUDE.md documentation, canonical local build/test commands, scoped module guides, and read-only claude --print dry-run verification. Includes bundled read-only workspace baseline inspector (`node .agents/skills/claude-code/scripts/check-claude-code.mjs --json`)."
 license: MIT
 metadata:
   category: "AI Coding Agents"
-  version: "2.4.4"
+  version: "2.4.5"
 ---
 
 # Claude Code
 
-Production Claude Code repository engineering covering concise hierarchical CLAUDE.md playbooks, least-privilege .claude/settings.json permission allowlists, deterministic PreToolUse hooks, and subagent isolation.
+Production Claude Code workspace convention engineering covering concise hierarchical CLAUDE.md documentation, canonical local build/test commands, scoped module guides, and read-only claude --print dry-run verification.
 
-## Quick Start & Implementation Workflow
+## Mandatory Step 1 — Run Workspace Baseline Inspector First
 
-Inspect the current workspace baseline from your project root using the bundled read-only diagnostic script:
+**CRITICAL PREREQUISITE:** Before generating, reviewing, or modifying any code with this skill, you MUST execute the bundled read-only diagnostic script (`scripts/check-claude-code.mjs --json`) via your Shell/Bash tool to load the live workspace AST, compiler, and dependency baseline JSON:
 
 ```console
 node .agents/skills/claude-code/scripts/check-claude-code.mjs --json
 ```
 
-1. **Baseline Workspace Scan**: Run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --json` (or `node .cursor/skills/claude-code/scripts/check-claude-code.mjs --json` / `node .claude/skills/claude-code/scripts/check-claude-code.mjs --json`, or resolve `scripts/check-claude-code.mjs` relative to this `SKILL.md` folder when installed globally) from the workspace root first to inspect active manifests, compiler settings, and project structure before modifying files.
+1. **Mandatory Baseline Scan (Do Not Skip)**: Run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --json` from the workspace root first (or if installed globally/per-agent under `~/.agents/skills/claude-code`, `~/.claude/skills/claude-code`, `.cursor/skills/claude-code/scripts/check-claude-code.mjs`, or `.claude/skills/claude-code/scripts/check-claude-code.mjs`, execute `node "<skill-folder-path>/scripts/check-claude-code.mjs" --json` relative to this `SKILL.md` file) and parse `detectedPackages`, `configsFound`, `gates`, and `recommendations` before proposing changes.
 2. **Apply Architecture Rules**: Implement composable changes aligned with the JSON baseline report and the reference patterns below.
 3. **Post-Edit Verification**: Run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --strict` to verify all baseline gates pass before finalizing.
 
@@ -27,95 +27,69 @@ node .agents/skills/claude-code/scripts/check-claude-code.mjs --json
 
 Apply this skill when working on tasks involving:
 
-- Authoring repository-level `CLAUDE.md` and subdirectory override files with exact build/test verification gates
-- Hardening `.claude/settings.json` permission allow/deny rules for safe autonomous terminal and file editing
-- Implementing deterministic `PreToolUse` and `PostToolUse` hook scripts in `.claude/hooks/` for workspace guardrails
-- Structuring custom slash commands (`.claude/commands/`) and scoped subagents (`.claude/agents/`) for team workflows
+- Authoring concise repository-level `CLAUDE.md` and subdirectory override documentation with exact build/test commands
+- Structuring workspace architecture maps, coding invariants, and module boundaries for Claude Code sessions
+- Verifying `CLAUDE.md` instruction clarity locally using read-only `claude --print` dry-run prompt checks
+- Eliminating stale instructions, duplicated style prose, and undocumented scripts from repository convention docs
 
 ## Architecture & Implementation Rules
 
-### 1. Concise Hierarchical `CLAUDE.md` & Explicit Permission Policy
-- Keep root `CLAUDE.md` under 120 lines containing strictly high-signal facts: exact package manager, build/lint/test commands, repository map, and non-negotiable security invariants — moving verbose subsystem docs into nested directory `CLAUDE.md` files.
-- Commit team-shared least-privilege allow/deny rules in `.claude/settings.json` (denying reads of `.env*`, key files, and destructive git pushes) while keeping personal overrides untracked in `.claude/settings.local.json`.
-- Pair every custom slash command in `.claude/commands/*.md` with explicit scoped tool permissions and mandatory post-edit test execution.
+### 1. Concise Hierarchical `CLAUDE.md` & Canonical Workspace Conventions
+- Keep root `CLAUDE.md` under 120 lines containing strictly high-signal facts: exact package manager, build/lint/test commands, repository map, and non-negotiable engineering invariants — moving verbose subsystem notes into nested directory `CLAUDE.md` files.
+- Document exact local verification commands (`npm run typecheck`, `npm test`, `pytest -q`, `cargo test`) alongside expected exit behavior so sessions run reproducible checks without guesswork.
+- Define clear directory ownership and module import boundaries in `CLAUDE.md` so changes stay confined to the intended package without introducing circular dependencies.
 
-### 2. Deterministic `PreToolUse` Hooks & Fail-Closed Workspace Guardrails
-- Enforce hard safety invariants (workspace-root file confinement, protected branch guards, credential-path blocks) inside executable `.claude/hooks/` scripts rather than relying solely on prompt reminders.
-- Parse the JSON hook payload from stdin (`tool_name`, `tool_input`, `cwd`), canonicalize candidate file paths with `path.resolve`, and return explicit `hookSpecificOutput.permissionDecision: 'deny'` with an actionable reason whenever policy fails.
-- Keep hooks fast (< 150 ms), offline, and zero-dependency so every `Edit`, `Write`, or `Bash` invocation remains snappy and predictable across developer machines.
+### 2. Read-Only `claude --print` Dry-Run Verification & Doc Freshness
+- Validate `CLAUDE.md` instruction clarity locally with read-only `claude --print` dry-run queries (for example confirming which test command covers a package) without modifying workspace files or agent runtime configuration.
+- Keep every command listed in `CLAUDE.md` grounded in checked-in `package.json`, `Makefile`, or `pyproject.toml` scripts, updating the guide whenever scripts or directory layouts change.
+- Document sensitive local path hygiene (keeping `.env*`, private keys, and local build caches untracked in `.gitignore`) directly inside the repository convention checklist.
 
-### 3. Reference Pattern (`.claude/hooks/pre-tool-guard.mjs`)
+### 3. Reference Pattern (`CLAUDE.md`)
 
-```javascript
-import fs from 'node:fs';
-import path from 'node:path';
+```markdown
+# Repository Engineering Guide (`CLAUDE.md`)
 
-const PROTECTED_SEGMENTS = new Set(['.git', '.env', '.env.local', '.env.production']);
-const BLOCKED_BASH_PATTERNS = [
-  /\bgit\s+push\s+(?:--force|-f)\b/i,
-  /\bgit\s+reset\s+--hard\b/i,
-  /\bchmod\s+-R\s+777\b/i,
-  /\bcurl\b[^|]*\|\s*(?:sh|bash)\b/i,
-];
+## Workspace Overview
 
-function emitDecision(decision, reason) {
-  const payload = {
-    hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: decision, permissionDecisionReason: reason },
-  };
-  process.stdout.write(`${JSON.stringify(payload)}\n`);
-}
+- Runtime: Node.js 22 LTS (`pnpm@9` via Corepack) with strict TypeScript (`strict: true`).
+- Monorepo layout:
+  - `packages/domain/` — Pure business logic and Zod boundary schemas (zero I/O imports).
+  - `packages/api/` — HTTP handlers, typed repositories, and integration suites.
+  - `packages/api/CLAUDE.md` — Nested conventions for route contracts and SQL migrations.
 
-function validateWorkspacePath(cwd, candidatePath) {
-  const workspaceRoot = fs.realpathSync(path.resolve(cwd));
-  const resolved = path.resolve(workspaceRoot, candidatePath);
-  const canonicalTarget = fs.existsSync(resolved)
-    ? fs.realpathSync(resolved)
-    : path.join(fs.realpathSync(path.dirname(resolved)), path.basename(resolved));
-  const rel = path.relative(workspaceRoot, canonicalTarget);
-  if (rel.startsWith('..') || path.isAbsolute(rel)) {
-    return { allowed: false, reason: `Path escapes workspace root: ${candidatePath}` };
-  }
-  for (const part of rel.split(path.sep).filter(Boolean)) {
-    if (PROTECTED_SEGMENTS.has(part) || part.endsWith('.pem') || part.endsWith('.key')) {
-      return { allowed: false, reason: `Access to protected path segment '${part}' is denied` };
-    }
-  }
-  return { allowed: true, reason: 'Path verified inside workspace boundary' };
-}
+## Canonical Commands
 
-export function evaluatePreToolEvent(event) {
-  const toolName = String(event?.tool_name ?? '');
-  const toolInput = event?.tool_input ?? {};
-  const cwd = String(event?.cwd ?? process.cwd());
+Run all verification commands locally from the repository root:
 
-  if (toolName === 'Edit' || toolName === 'Write' || toolName === 'Read') {
-    const filePath = String(toolInput.file_path ?? '');
-    if (!filePath) return { allowed: false, reason: `Missing file_path for tool ${toolName}` };
-    return validateWorkspacePath(cwd, filePath);
-  }
-  if (toolName === 'Bash') {
-    const command = String(toolInput.command ?? '');
-    for (const pattern of BLOCKED_BASH_PATTERNS) {
-      if (pattern.test(command)) return { allowed: false, reason: `Command blocked by safety policy: ${pattern.source}` };
-    }
-    return { allowed: true, reason: 'Shell command passed PreToolUse policy' };
-  }
-  return { allowed: true, reason: `Tool ${toolName} permitted` };
-}
+~~~bash
+npm run typecheck        # tsc --noEmit across all workspace packages
+npm run lint             # ESLint + formatting verification (read-only check)
+npm test                 # Deterministic Vitest unit and contract test suite
+~~~
 
-function main() {
-  const raw = fs.readFileSync(0, 'utf8').trim();
-  if (!raw) return emitDecision('deny', 'Empty hook payload on stdin');
-  const result = evaluatePreToolEvent(JSON.parse(raw));
-  emitDecision(result.allowed ? 'allow' : 'deny', result.reason);
-}
+## Architecture Boundaries
 
-main();
+- Keep `packages/domain/` strictly pure: never import HTTP frameworks, database clients, or `process.env` directly.
+- Validate all external payloads at handler boundaries before calling domain services.
+- Keep root `CLAUDE.md` concise (< 120 lines); place package-specific invariants in nested `CLAUDE.md` files.
+
+## Workspace Hygiene
+
+- Keep `.env*`, private key material (`*.pem`, `*.key`), and build artifacts listed in `.gitignore`.
+- Never commit live credentials, machine-specific paths, or skipped test cases.
+
+## Read-Only Dry-Run Verification
+
+Verify instruction clarity locally without editing files:
+
+~~~bash
+claude --print --max-turns 1 "Summarize the canonical typecheck and test commands defined in CLAUDE.md."
+~~~
 ```
 
 ## Claude Code Workspace & Architecture Baseline Check (Baseline CLI)
 
-When implementing, refactoring, or auditing Claude Code modules, run the bundled zero-dependency, read-only workspace inspector (`node:fs`/`node:path` only, no `npm install` required) first to inspect `.claude/settings.json`, `CLAUDE.md`, `.claude/hooks/pre-tool-guard.mjs`, target `*.mjs, *.js` files, and Claude Code architectural gates (`preToolUseStructuredDecisionOutput`, `workspaceRootContainmentAndProtectedSegments`, `destructiveBashCommandGuard`, `noFailOpenOnEmptyStdinHookHygiene`) in one pass instead of manual file-by-file probing:
+When implementing, refactoring, or auditing Claude Code modules, run the bundled zero-dependency, read-only workspace inspector (`node:fs`/`node:path` only, no `npm install` required) first to inspect `CLAUDE.md`, `package.json`, `pyproject.toml`, target `*.md` files, and Claude Code architectural gates (`canonicalBuildAndTestCommands`, `architectureBoundariesAndNestedOverrides`, `readOnlyClaudePrintDryRunVerification`, `noCommittedSecretsInClaudeMdHygiene`) in one pass instead of manual file-by-file probing:
 
 ```console
 node .agents/skills/claude-code/scripts/check-claude-code.mjs --json
@@ -125,14 +99,14 @@ node .agents/skills/claude-code/scripts/check-claude-code.mjs --json
 
 | Flag | Description |
 | :--- | :--- |
-| `--json` | Emit structured JSON workspace diagnostics with exit code `0` (`claudeCodeSettingsAndHooksReady`, `targetFilesFound`, `preToolUseStructuredDecisionOutput`, `workspaceRootContainmentAndProtectedSegments`, `destructiveBashCommandGuard`, `noFailOpenOnEmptyStdinHookHygiene`, `strictPassed`, `recommendations`) |
-| `--strict` | Exit with code 1 if `claudeCodeSettingsAndHooksReady`, `targetFilesFound`, `preToolUseStructuredDecisionOutput`, `workspaceRootContainmentAndProtectedSegments`, `destructiveBashCommandGuard`, or `noFailOpenOnEmptyStdinHookHygiene` fail (supported alone or combined with `--json` / `--schema`) |
+| `--json` | Emit structured JSON workspace diagnostics with exit code `0` (`claudeMdConventionsReady`, `targetFilesFound`, `canonicalBuildAndTestCommands`, `architectureBoundariesAndNestedOverrides`, `readOnlyClaudePrintDryRunVerification`, `noCommittedSecretsInClaudeMdHygiene`, `strictPassed`, `recommendations`) |
+| `--strict` | Exit with code 1 if `claudeMdConventionsReady`, `targetFilesFound`, `canonicalBuildAndTestCommands`, `architectureBoundariesAndNestedOverrides`, `readOnlyClaudePrintDryRunVerification`, or `noCommittedSecretsInClaudeMdHygiene` fail (supported alone or combined with `--json` / `--schema`) |
 | `--schema` | Print resolved Claude Code manifest inventory, matched files per gate, and anti-pattern diagnostics |
 | `--cwd <dir>` | Inspect a target workspace directory instead of the current working directory |
 
 ## Implementation Workflow
 
-1. **Baseline Workspace Scan**: Run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --json` from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass. Inspect root/nested `CLAUDE.md`, `.claude/settings.json` allow/deny rules, and `.claude/hooks/` scripts before modifying agent governance.
+1. **Baseline Workspace Scan**: Run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --json` from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass. Inspect root and nested `CLAUDE.md` convention files alongside `package.json`/`pyproject.toml` scripts before updating repository documentation.
 2. Implement composable changes following `references/architecture-rules.md`.
 3. Add or update deterministic tests covering nominal paths, boundary conditions, and failure states.
 4. **Post-Edit Verification**: Run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --strict` to verify workspace baseline invariants and walk through `references/verification-checklist.md` before finalizing.

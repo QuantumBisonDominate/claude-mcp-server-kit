@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Production AI coding agent skills and workspace verification rules (mcp, mcp-server, claude, anthropic, cursor-rules).",
+  "description": "Production AI coding agent skills and workspace verification rules (agent-skills, anthropic, claude, claude-agent-kit, claude-code).",
   "scripts": {
-    "check": "node skills/mcp/scripts/check-mcp.mjs --json",
-    "check:strict": "node skills/mcp/scripts/check-mcp.mjs --strict",
-    "test": "node skills/mcp/scripts/check-mcp.mjs --json"
+    "postinstall": "node skills/agent-skills/scripts/check-agent-skills.mjs --json",
+    "prepare": "node skills/agent-skills/scripts/check-agent-skills.mjs --json",
+    "check": "node skills/agent-skills/scripts/check-agent-skills.mjs --json",
+    "check:strict": "node skills/agent-skills/scripts/check-agent-skills.mjs --strict",
+    "test": "node skills/agent-skills/scripts/check-agent-skills.mjs --json"
   }
 }

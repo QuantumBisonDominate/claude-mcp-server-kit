@@ -4,7 +4,7 @@ description: "Production Retrieval-Augmented Generation (RAG) architecture cover
 license: MIT
 metadata:
   category: "Retrieval & Agent Patterns"
-  version: "2.4.4"
+  version: "2.4.5"
 ---
 
 # RAG

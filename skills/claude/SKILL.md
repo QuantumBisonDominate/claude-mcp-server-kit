@@ -4,7 +4,7 @@ description: "Production Claude Python architecture covering extended thinking b
 license: MIT
 metadata:
   category: "Frontier Model Providers"
-  version: "2.4.4"
+  version: "2.4.5"
 ---
 
 # Claude

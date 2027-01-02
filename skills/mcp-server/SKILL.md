@@ -4,7 +4,7 @@ description: "Production MCP server implementation covering `McpServer` tool/res
 license: MIT
 metadata:
   category: "Model Context Protocol"
-  version: "2.4.4"
+  version: "2.4.5"
 ---
 
 # MCP Server

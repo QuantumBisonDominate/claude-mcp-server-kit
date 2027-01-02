@@ -4,7 +4,7 @@ description: "Production Model Context Protocol (MCP) client and transport patte
 license: MIT
 metadata:
   category: "Model Context Protocol"
-  version: "2.4.4"
+  version: "2.4.5"
 ---
 
 # MCP

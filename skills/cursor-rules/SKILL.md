@@ -4,7 +4,7 @@ description: "Production Cursor Rules engineering covering `.cursor/rules/*.mdc`
 license: MIT
 metadata:
   category: "AI Coding IDEs"
-  version: "2.4.4"
+  version: "2.4.5"
 ---
 
 # Cursor Rules

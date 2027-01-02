@@ -5,9 +5,12 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
+    "postinstall": "node scripts/check-agent-skills.mjs --json",
+    "prepare": "node scripts/check-agent-skills.mjs --json",
     "check": "node scripts/check-agent-skills.mjs --json",
     "check:strict": "node scripts/check-agent-skills.mjs --strict",
-    "check:schema": "node scripts/check-agent-skills.mjs --schema"
+    "check:schema": "node scripts/check-agent-skills.mjs --schema",
+    "test": "node scripts/check-agent-skills.mjs --json"
   },
   "dependencies": {
     "minimist": "^1.2.8"
