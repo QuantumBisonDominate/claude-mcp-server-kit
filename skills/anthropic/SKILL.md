@@ -30,7 +30,7 @@ node .agents/skills/anthropic/scripts/check-anthropic.mjs --json
 Apply this skill when working on tasks involving:
 
 - Integrating `@anthropic-ai/sdk` Messages API endpoints with explicit `max_tokens` and pinned Claude snapshots
-- Reducing input tokens cost and latency via `cache_control: { type: 'ephemeral' }` prompt caching breakpoints
+- Reducing input token cost and latency via `cache_control: { type: 'ephemeral' }` prompt caching breakpoints
 - Enforcing deterministic structured JSON outputs via strict tool definitions and forced `tool_choice`
 - Handling Anthropic `stop_reason` states (`end_turn`, `tool_use`, `max_tokens`, `refusal`) and rate-limit retries cleanly
 
@@ -44,7 +44,7 @@ Apply this skill when working on tasks involving:
 ### 2. Forced Tool-Use Schema Enforcement & Exhaustive `stop_reason` Handling
 - Extract typed JSON payloads by declaring a single strict tool schema (`additionalProperties: false`, explicit `required` array) with `tool_choice: { type: 'tool', name: '...' }` and validating the parsed tool input before returning.
 - Switch exhaustively over `message.stop_reason` (`end_turn`, `tool_use`, `max_tokens`, `stop_sequence`, `refusal`), treating `max_tokens` truncation and `refusal` as explicit typed failure variants rather than corrupt data.
-- Read `ANTHROPIC_API_KEY` exclusively on server runtimes via secrets managers or process environment variables; never instantiate `@anthropic-ai/sdk` with `dangerouslyAllowBrowser: true` in production apps.
+- Read `ANTHROPIC_API_KEY` exclusively on server runtimes via secret managers or process environment variables; never instantiate `@anthropic-ai/sdk` with `dangerouslyAllowBrowser: true` in production apps.
 
 ### 3. Reference Pattern (`src/ai/anthropicMessagesClient.ts`)
 
@@ -87,11 +87,11 @@ export class AnthropicReleaseAnalyzer {
   private readonly model: string;
   private readonly systemRubric: string;
 
-  constructor(options: { apiKeys: string; systemRubric: string; model?: string }) {
-    if (!options.apiKeys.trim()) {
+  constructor(options: { apiKey: string; systemRubric: string; model?: string }) {
+    if (!options.apiKey.trim()) {
       throw new Error('Anthropic API key is required');
     }
-    this.client = new Anthropic({ apiKeys: options.apiKeys, maxRetries: 2, timeout: 25_000 });
+    this.client = new Anthropic({ apiKey: options.apiKey, maxRetries: 2, timeout: 25_000 });
     this.model = options.model ?? 'claude-sonnet-4-5-20250929';
     this.systemRubric = options.systemRubric;
   }
@@ -164,27 +164,27 @@ export class AnthropicReleaseAnalyzer {
 
 ## Anthropic Workspace & Architecture Baseline Check (Baseline CLI)
 
-When implementing, refactoring, or auditing Anthropic modules, use the bundled read-only workspace inspector to inspect `package.json`, `tsconfig.json`, target `*.ts, *.js, *.mjs` files, and Anthropic architectural gates (`strictToolInputSchema`, `ephemeralPromptCacheAndForcedToolChoice`, `stopReasonAndCacheUsageTelemetry`, `noDangerouslyAllowBrowserHygiene`) before modifying files:
+When implementing, refactoring, or auditing Anthropic modules, run the bundled zero-dependency, read-only workspace inspector (`node:fs`/`node:path` only, no `npm install` required) first to inspect `package.json`, `tsconfig.json`, target `*.ts, *.js, *.mjs` files, and Anthropic architectural gates (`strictToolInputSchema`, `ephemeralPromptCacheAndForcedToolChoice`, `stopReasonAndCacheUsageTelemetry`, `noDangerouslyAllowBrowserHygiene`) in one pass instead of manual file-by-file probing:
 
 ```console
 node .agents/skills/anthropic/scripts/check-anthropic.mjs --json
 ```
 
-*(If loaded from `.cursor/skills/anthropic` or `.claude/skills/anthropic`, run the corresponding `scripts/check-anthropic.mjs` path from the workspace root.)*
+*(If this skill was loaded from `.cursor/skills/anthropic`, `.claude/skills/anthropic`, `.windsurf/skills/anthropic`, or `skills/anthropic`, replace `.agents/skills/anthropic` with that skill directory path when running from the workspace root.)*
 
 | Flag | Description |
 | :--- | :--- |
-| `--json` | Emit structured JSON workspace diagnostics (`anthropicSdkConfigReady`, `targetFilesFound`, `strictToolInputSchema`, `ephemeralPromptCacheAndForcedToolChoice`, `stopReasonAndCacheUsageTelemetry`, `noDangerouslyAllowBrowserHygiene`, `strictPassed`, `recommendations`) |
+| `--json` | Emit structured JSON workspace diagnostics with exit code `0` (`anthropicSdkConfigReady`, `targetFilesFound`, `strictToolInputSchema`, `ephemeralPromptCacheAndForcedToolChoice`, `stopReasonAndCacheUsageTelemetry`, `noDangerouslyAllowBrowserHygiene`, `strictPassed`, `recommendations`) |
 | `--strict` | Exit with code 1 if `anthropicSdkConfigReady`, `targetFilesFound`, `strictToolInputSchema`, `ephemeralPromptCacheAndForcedToolChoice`, `stopReasonAndCacheUsageTelemetry`, or `noDangerouslyAllowBrowserHygiene` fail (supported alone or combined with `--json` / `--schema`) |
 | `--schema` | Print resolved Anthropic manifest inventory, matched files per gate, and anti-pattern diagnostics |
 | `--cwd <dir>` | Inspect a target workspace directory instead of the current working directory |
 
 ## Implementation Workflow
 
-1. Inspect `@anthropic-ai/sdk` initialization, pinned model IDs, `cache_control` breakpoints, and `stop_reason` handling before editing. Run `node .agents/skills/anthropic/scripts/check-anthropic.mjs --json` from the workspace root to inspect active workspace baseline settings in one read-only pass.
+1. **Baseline Workspace Scan**: Run `node .agents/skills/anthropic/scripts/check-anthropic.mjs --json` from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass. Inspect `@anthropic-ai/sdk` initialization, pinned model IDs, `cache_control` breakpoints, and `stop_reason` handling before editing.
 2. Implement composable changes following `references/architecture-rules.md`.
 3. Add or update deterministic tests covering nominal paths, boundary conditions, and failure states.
-4. Verify workspace baseline invariants with `node .agents/skills/anthropic/scripts/check-anthropic.mjs --strict` and walk through `references/verification-checklist.md` before finalizing.
+4. **Post-Edit Verification**: Run `node .agents/skills/anthropic/scripts/check-anthropic.mjs --strict` to verify workspace baseline invariants and walk through `references/verification-checklist.md` before finalizing.
 
 ## Additional References
 

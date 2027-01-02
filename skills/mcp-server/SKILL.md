@@ -123,27 +123,27 @@ export async function startStdioServer(workspaceRoot: string): Promise<void> {
 
 ## MCP Server Workspace & Architecture Baseline Check (Baseline CLI)
 
-When implementing, refactoring, or auditing MCP Server modules, use the bundled read-only workspace inspector to inspect `package.json`, `tsconfig.json`, target `*.ts, *.js, *.mjs` files, and MCP Server architectural gates (`mcpStdioTransportAndZodSchemas`, `canonicalRealpathWorkspaceJail`, `behavioralAnnotationsAndStderrLogging`, `zeroStdoutLogPollutionHygiene`) before modifying files:
+When implementing, refactoring, or auditing MCP Server modules, run the bundled zero-dependency, read-only workspace inspector (`node:fs`/`node:path` only, no `npm install` required) first to inspect `package.json`, `tsconfig.json`, target `*.ts, *.js, *.mjs` files, and MCP Server architectural gates (`mcpStdioTransportAndZodSchemas`, `canonicalRealpathWorkspaceJail`, `behavioralAnnotationsAndStderrLogging`, `zeroStdoutLogPollutionHygiene`) in one pass instead of manual file-by-file probing:
 
 ```console
 node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --json
 ```
 
-*(If loaded from `.cursor/skills/mcp-server` or `.claude/skills/mcp-server`, run the corresponding `scripts/check-mcp-server.mjs` path from the workspace root.)*
+*(If this skill was loaded from `.cursor/skills/mcp-server`, `.claude/skills/mcp-server`, `.windsurf/skills/mcp-server`, or `skills/mcp-server`, replace `.agents/skills/mcp-server` with that skill directory path when running from the workspace root.)*
 
 | Flag | Description |
 | :--- | :--- |
-| `--json` | Emit structured JSON workspace diagnostics (`mcpServerSdkAndTsconfigReady`, `targetFilesFound`, `mcpStdioTransportAndZodSchemas`, `canonicalRealpathWorkspaceJail`, `behavioralAnnotationsAndStderrLogging`, `zeroStdoutLogPollutionHygiene`, `strictPassed`, `recommendations`) |
+| `--json` | Emit structured JSON workspace diagnostics with exit code `0` (`mcpServerSdkAndTsconfigReady`, `targetFilesFound`, `mcpStdioTransportAndZodSchemas`, `canonicalRealpathWorkspaceJail`, `behavioralAnnotationsAndStderrLogging`, `zeroStdoutLogPollutionHygiene`, `strictPassed`, `recommendations`) |
 | `--strict` | Exit with code 1 if `mcpServerSdkAndTsconfigReady`, `targetFilesFound`, `mcpStdioTransportAndZodSchemas`, `canonicalRealpathWorkspaceJail`, `behavioralAnnotationsAndStderrLogging`, or `zeroStdoutLogPollutionHygiene` fail (supported alone or combined with `--json` / `--schema`) |
 | `--schema` | Print resolved MCP Server manifest inventory, matched files per gate, and anti-pattern diagnostics |
 | `--cwd <dir>` | Inspect a target workspace directory instead of the current working directory |
 
 ## Implementation Workflow
 
-1. Inspect MCP server tool registrations, Zod input bounds, canonical path jails, and stderr-only logging before editing. Run `node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --json` from the workspace root to inspect active workspace baseline settings in one read-only pass.
+1. **Baseline Workspace Scan**: Run `node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --json` from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass. Inspect MCP server tool registrations, Zod input bounds, canonical path jails, and stderr-only logging before editing.
 2. Implement composable changes following `references/architecture-rules.md`.
 3. Add or update deterministic tests covering nominal paths, boundary conditions, and failure states.
-4. Verify workspace baseline invariants with `node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --strict` and walk through `references/verification-checklist.md` before finalizing.
+4. **Post-Edit Verification**: Run `node .agents/skills/mcp-server/scripts/check-mcp-server.mjs --strict` to verify workspace baseline invariants and walk through `references/verification-checklist.md` before finalizing.
 
 ## Additional References
 

@@ -43,8 +43,8 @@ Apply this skill when working on tasks involving:
 
 ### 2. Canonical Workspace Containment & Least-Privilege Execution
 - Resolve both the allowed workspace root and requested relative path with `fs.realpath()` before reading any file, rejecting `..` traversal segments and out-of-root symlinks fail-closed.
-- Reject binary payloads, oversized files, and dotfile secrets paths (`.env`, private key directories) inside read-only audit tools by default.
-- Never pass tool arguments into `node_process.exec` shells; use `execFile` with fixed allowlisted binaries, explicit `cwd`, and hard execution timeouts.
+- Reject binary payloads, oversized files, and dotfile secret paths (`.env`, private key directories) inside read-only audit tools by default.
+- Never pass tool arguments into `child_process.exec` shells; use `execFile` with fixed allowlisted binaries, explicit `cwd`, and hard execution timeouts.
 
 ### 3. Reference Pattern (`src/mcp/workspaceAuditServer.ts`)
 
@@ -70,7 +70,7 @@ async function resolveConfinedFile(rootDir: string, relativePath: string): Promi
     throw new Error("Resolved path escapes workspace root boundary");
   }
   if (BLOCKED_BASENAMES.has(path.basename(canonicalTarget))) {
-    throw new Error("Access to secrets file basename is denied");
+    throw new Error("Access to secret file basename is denied");
   }
   return canonicalTarget;
 }
@@ -115,27 +115,27 @@ export async function startStdioServer(workspaceRoot: string): Promise<void> {
 
 ## MCP Kit Workspace & Architecture Baseline Check (Baseline CLI)
 
-When implementing, refactoring, or auditing MCP Kit modules, use the bundled read-only workspace inspector to inspect `package.json`, `tsconfig.json`, target `*.ts, *.js, *.mjs` files, and MCP Kit architectural gates (`realpathContainmentAndBlockedBasenames`, `zodInputSchemaAndToolAnnotations`, `isErrorOperationalResultAndStderrReady`, `noConsoleLogStdoutInMcpKitHygiene`) before modifying files:
+When implementing, refactoring, or auditing MCP Kit modules, run the bundled zero-dependency, read-only workspace inspector (`node:fs`/`node:path` only, no `npm install` required) first to inspect `package.json`, `tsconfig.json`, target `*.ts, *.js, *.mjs` files, and MCP Kit architectural gates (`realpathContainmentAndBlockedBasenames`, `zodInputSchemaAndToolAnnotations`, `isErrorOperationalResultAndStderrReady`, `noConsoleLogStdoutInMcpKitHygiene`) in one pass instead of manual file-by-file probing:
 
 ```console
 node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json
 ```
 
-*(If loaded from `.cursor/skills/mcp-kit` or `.claude/skills/mcp-kit`, run the corresponding `scripts/check-mcp-kit.mjs` path from the workspace root.)*
+*(If this skill was loaded from `.cursor/skills/mcp-kit`, `.claude/skills/mcp-kit`, `.windsurf/skills/mcp-kit`, or `skills/mcp-kit`, replace `.agents/skills/mcp-kit` with that skill directory path when running from the workspace root.)*
 
 | Flag | Description |
 | :--- | :--- |
-| `--json` | Emit structured JSON workspace diagnostics (`mcpKitSdkAndZodReady`, `targetFilesFound`, `realpathContainmentAndBlockedBasenames`, `zodInputSchemaAndToolAnnotations`, `isErrorOperationalResultAndStderrReady`, `noConsoleLogStdoutInMcpKitHygiene`, `strictPassed`, `recommendations`) |
+| `--json` | Emit structured JSON workspace diagnostics with exit code `0` (`mcpKitSdkAndZodReady`, `targetFilesFound`, `realpathContainmentAndBlockedBasenames`, `zodInputSchemaAndToolAnnotations`, `isErrorOperationalResultAndStderrReady`, `noConsoleLogStdoutInMcpKitHygiene`, `strictPassed`, `recommendations`) |
 | `--strict` | Exit with code 1 if `mcpKitSdkAndZodReady`, `targetFilesFound`, `realpathContainmentAndBlockedBasenames`, `zodInputSchemaAndToolAnnotations`, `isErrorOperationalResultAndStderrReady`, or `noConsoleLogStdoutInMcpKitHygiene` fail (supported alone or combined with `--json` / `--schema`) |
 | `--schema` | Print resolved MCP Kit manifest inventory, matched files per gate, and anti-pattern diagnostics |
 | `--cwd <dir>` | Inspect a target workspace directory instead of the current working directory |
 
 ## Implementation Workflow
 
-1. Inspect MCP tool schemas, `realpath` boundary containment, stdio logging channels, and tool safety annotations before registering new capabilities. Run `node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json` from the workspace root to inspect active workspace baseline settings in one read-only pass.
+1. **Baseline Workspace Scan**: Run `node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json` from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass. Inspect MCP tool schemas, `realpath` boundary containment, stdio logging channels, and tool safety annotations before registering new capabilities.
 2. Implement composable changes following `references/architecture-rules.md`.
 3. Add or update deterministic tests covering nominal paths, boundary conditions, and failure states.
-4. Verify workspace baseline invariants with `node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --strict` and walk through `references/verification-checklist.md` before finalizing.
+4. **Post-Edit Verification**: Run `node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --strict` to verify workspace baseline invariants and walk through `references/verification-checklist.md` before finalizing.
 
 ## Additional References
 

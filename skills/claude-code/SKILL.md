@@ -117,27 +117,27 @@ main();
 
 ## Claude Code Workspace & Architecture Baseline Check (Baseline CLI)
 
-When implementing, refactoring, or auditing Claude Code modules, use the bundled read-only workspace inspector to inspect `.claude/settings.json`, `CLAUDE.md`, `.claude/hooks/pre-tool-guard.mjs`, target `*.mjs, *.js` files, and Claude Code architectural gates (`preToolUseStructuredDecisionOutput`, `workspaceRootContainmentAndProtectedSegments`, `destructiveBashCommandGuard`, `noFailOpenOnEmptyStdinHookHygiene`) before modifying files:
+When implementing, refactoring, or auditing Claude Code modules, run the bundled zero-dependency, read-only workspace inspector (`node:fs`/`node:path` only, no `npm install` required) first to inspect `.claude/settings.json`, `CLAUDE.md`, `.claude/hooks/pre-tool-guard.mjs`, target `*.mjs, *.js` files, and Claude Code architectural gates (`preToolUseStructuredDecisionOutput`, `workspaceRootContainmentAndProtectedSegments`, `destructiveBashCommandGuard`, `noFailOpenOnEmptyStdinHookHygiene`) in one pass instead of manual file-by-file probing:
 
 ```console
 node .agents/skills/claude-code/scripts/check-claude-code.mjs --json
 ```
 
-*(If loaded from `.cursor/skills/claude-code` or `.claude/skills/claude-code`, run the corresponding `scripts/check-claude-code.mjs` path from the workspace root.)*
+*(If this skill was loaded from `.cursor/skills/claude-code`, `.claude/skills/claude-code`, `.windsurf/skills/claude-code`, or `skills/claude-code`, replace `.agents/skills/claude-code` with that skill directory path when running from the workspace root.)*
 
 | Flag | Description |
 | :--- | :--- |
-| `--json` | Emit structured JSON workspace diagnostics (`claudeCodeSettingsAndHooksReady`, `targetFilesFound`, `preToolUseStructuredDecisionOutput`, `workspaceRootContainmentAndProtectedSegments`, `destructiveBashCommandGuard`, `noFailOpenOnEmptyStdinHookHygiene`, `strictPassed`, `recommendations`) |
+| `--json` | Emit structured JSON workspace diagnostics with exit code `0` (`claudeCodeSettingsAndHooksReady`, `targetFilesFound`, `preToolUseStructuredDecisionOutput`, `workspaceRootContainmentAndProtectedSegments`, `destructiveBashCommandGuard`, `noFailOpenOnEmptyStdinHookHygiene`, `strictPassed`, `recommendations`) |
 | `--strict` | Exit with code 1 if `claudeCodeSettingsAndHooksReady`, `targetFilesFound`, `preToolUseStructuredDecisionOutput`, `workspaceRootContainmentAndProtectedSegments`, `destructiveBashCommandGuard`, or `noFailOpenOnEmptyStdinHookHygiene` fail (supported alone or combined with `--json` / `--schema`) |
 | `--schema` | Print resolved Claude Code manifest inventory, matched files per gate, and anti-pattern diagnostics |
 | `--cwd <dir>` | Inspect a target workspace directory instead of the current working directory |
 
 ## Implementation Workflow
 
-1. Inspect root/nested `CLAUDE.md`, `.claude/settings.json` allow/deny rules, and `.claude/hooks/` scripts before modifying agent governance. Run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --json` from the workspace root to inspect active workspace baseline settings in one read-only pass.
+1. **Baseline Workspace Scan**: Run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --json` from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass. Inspect root/nested `CLAUDE.md`, `.claude/settings.json` allow/deny rules, and `.claude/hooks/` scripts before modifying agent governance.
 2. Implement composable changes following `references/architecture-rules.md`.
 3. Add or update deterministic tests covering nominal paths, boundary conditions, and failure states.
-4. Verify workspace baseline invariants with `node .agents/skills/claude-code/scripts/check-claude-code.mjs --strict` and walk through `references/verification-checklist.md` before finalizing.
+4. **Post-Edit Verification**: Run `node .agents/skills/claude-code/scripts/check-claude-code.mjs --strict` to verify workspace baseline invariants and walk through `references/verification-checklist.md` before finalizing.
 
 ## Additional References
 
