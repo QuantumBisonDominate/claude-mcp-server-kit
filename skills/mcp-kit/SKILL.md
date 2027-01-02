@@ -1,6 +1,6 @@
 ---
 name: mcp-kit
-description: "Production Model Context Protocol (MCP) server kit implementing strict Zod tool contracts, symlink-safe workspace path confinement, structured `isError` responses, and clean stdio JSON-RPC framing."
+description: "Production Model Context Protocol (MCP) server kit implementing strict Zod tool contracts, symlink-safe workspace path confinement, structured `isError` responses, and clean stdio JSON-RPC framing. Includes bundled read-only workspace baseline inspector (`node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json`)."
 license: MIT
 metadata:
   category: "Model Context Protocol (MCP)"
@@ -11,7 +11,7 @@ metadata:
 
 Production Model Context Protocol (MCP) server kit implementing strict Zod tool contracts, symlink-safe workspace path confinement, structured `isError` responses, and clean stdio JSON-RPC framing.
 
-## Quick Start
+## Quick Start & Implementation Workflow
 
 Install this skill and inspect the current workspace baseline:
 
@@ -19,11 +19,9 @@ Install this skill and inspect the current workspace baseline:
 npx -y skills add QuantumBisonDominate/claude-mcp-server-kit@mcp-kit -y && node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json
 ```
 
-To inspect an existing workspace where the skill is already installed (under `.agents/skills/mcp-kit/scripts/check-mcp-kit.mjs`, `.cursor/skills/mcp-kit/scripts/check-mcp-kit.mjs`, or `.claude/skills/mcp-kit/scripts/check-mcp-kit.mjs`), run the read-only baseline check from the project root:
-
-```console
-node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json
-```
+1. **Baseline Workspace Scan**: Run `node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --json` (or `node .cursor/skills/mcp-kit/scripts/check-mcp-kit.mjs --json` / `node .claude/skills/mcp-kit/scripts/check-mcp-kit.mjs --json`) from the workspace root first to capture active manifests, target file inventory, and baseline gate status in one read-only pass (`node:fs`/`node:path` only, exit code `0`) before modifying files.
+2. **Apply Architecture Rules**: Implement composable changes aligned with the JSON baseline report and the reference patterns below.
+3. **Post-Edit Verification**: Run `node .agents/skills/mcp-kit/scripts/check-mcp-kit.mjs --strict` to verify all baseline gates pass before finalizing.
 
 ## When to Use
 
