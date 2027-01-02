@@ -4,7 +4,7 @@ description: "Production Claude Code repository engineering covering concise hie
 license: MIT
 metadata:
   category: "AI Coding Agents"
-  version: "2.4.0"
+  version: "2.4.1"
 ---
 
 # Claude Code

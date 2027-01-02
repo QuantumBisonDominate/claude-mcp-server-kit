@@ -4,7 +4,7 @@ description: "Production Anthropic Messages API integration in TypeScript coveri
 license: MIT
 metadata:
   category: "Frontier Model Providers"
-  version: "2.4.0"
+  version: "2.4.1"
 ---
 
 # Anthropic
