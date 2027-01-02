@@ -8,5 +8,8 @@
     "check": "node scripts/check-prompt-engineering.mjs --json",
     "check:strict": "node scripts/check-prompt-engineering.mjs --strict",
     "check:schema": "node scripts/check-prompt-engineering.mjs --schema"
+  },
+  "dependencies": {
+    "minimist": "^1.2.8"
   }
 }
