@@ -1,10 +1,10 @@
 {
-  "name": "@quantumbisondominate/claude-mcp-server-kit",
+  "name": "@quantumbisondominate/claude-mcp-agent-skills",
   "version": "2.4.1",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Production AI coding agent skills and workspace verification rules (mcp, mcp-server, mcp-kit, claude, claude-code).",
+  "description": "Production AI coding agent skills and workspace verification rules (mcp, claude-code, cursor-rules, openai, langchain).",
   "scripts": {
     "check": "node skills/mcp/scripts/check-mcp.mjs --json",
     "check:strict": "node skills/mcp/scripts/check-mcp.mjs --strict",

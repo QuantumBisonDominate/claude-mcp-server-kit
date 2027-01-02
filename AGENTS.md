@@ -1,8 +1,8 @@
-# Claude Mcp Server Kit — Agent & Contributor Guide
+# Claude Mcp Agent Skills — Agent & Contributor Guide
 
 ## Overview
 
-This repository provides 8 domain-specific Agent Skills (`mcp`, `mcp-server`, `mcp-kit`, `claude`, `claude-code`, `anthropic`, `claude-agent-kit`, `agent-skills`) compatible with Claude Code, Cursor, OpenAI Codex, Windsurf, Cline, and Roo Code.
+This repository provides 8 domain-specific Agent Skills (`mcp`, `claude-code`, `cursor-rules`, `openai`, `langchain`, `rag`, `prompt-engineering`, `agent-skills`) compatible with Claude Code, Cursor, OpenAI Codex, Windsurf, Cline, and Roo Code.
 
 ## Repository Structure
 

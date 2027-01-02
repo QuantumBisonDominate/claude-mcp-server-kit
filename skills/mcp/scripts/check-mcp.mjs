@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 // check-mcp.mjs — Bespoke workspace & architecture diagnostic inspector for `mcp` (MCP)
 // Stack: TypeScript / Model Context Protocol Client (@modelcontextprotocol/sdk)
-// Repository Baseline Suite: QuantumBisonDominate/claude-mcp-server-kit (edition f8404c338b3b)
+// Repository Baseline Suite: QuantumBisonDominate/claude-mcp-agent-skills (edition 28daa953de18)
 import fs from 'node:fs';
 import path from 'node:path';
-import minimist from 'minimist';
 
 const SKILL_SLUG = "mcp";
 const SKILL_TITLE = "MCP";
 const STACK_LABEL = "TypeScript / Model Context Protocol Client (@modelcontextprotocol/sdk)";
 const SCRIPT_NAME = "check-mcp.mjs";
-const REPO_BASELINE_SUITE = "QuantumBisonDominate/claude-mcp-server-kit#mcp@f8404c338b3b";
+const REPO_BASELINE_SUITE = "QuantumBisonDominate/claude-mcp-agent-skills#mcp@28daa953de18";
 const REFERENCE_TARGET_FILE = "src/mcp/clientSession.ts";
 const MAX_READ_BYTES = 256 * 1024;
 const SKIP_DIRS = new Set(['node_modules', '.git', 'target', '.venv', 'venv', 'dist', 'build', '.next']);
@@ -27,14 +26,28 @@ const MAX_RESULT_BYTES_PAYLOAD_CEILING_RE = /\bMAX_RESULT_BYTES\b[\s\S]*?\bBuffe
 const NO_INHERITED_PROCESS_ENV_DUMP_TO_MCP_CHILD_HYGIENE_ANTI_RE = /\benv\s*:\s*\{\s*\.\.\.process\.env\s*\}/;
 
 function parseArgs(argv) {
-  const parsed = minimist(argv, { boolean: ['json', 'strict', 'schema'], string: ['cwd'] });
-  const rawCwd = parsed.cwd || (Array.isArray(parsed._) && parsed._[0]) || process.cwd();
-  return {
-    json: Boolean(parsed.json),
-    strict: Boolean(parsed.strict),
-    schema: Boolean(parsed.schema),
-    cwd: path.resolve(String(rawCwd)),
-  };
+  let json = false;
+  let strict = false;
+  let schema = false;
+  let cwd = process.cwd();
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--json') {
+      json = true;
+    } else if (arg === '--strict') {
+      strict = true;
+    } else if (arg === '--schema') {
+      schema = true;
+    } else if (arg === '--cwd' && i + 1 < argv.length) {
+      cwd = path.resolve(argv[i + 1]);
+      i += 1;
+    } else if (arg.startsWith('--cwd=')) {
+      cwd = path.resolve(arg.slice('--cwd='.length));
+    } else if (!arg.startsWith('-')) {
+      cwd = path.resolve(arg);
+    }
+  }
+  return { json, strict, schema, cwd };
 }
 
 function resolveWorkspaceRoot(inputDir) {

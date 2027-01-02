@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 // check-agent-skills.mjs — Bespoke workspace & architecture diagnostic inspector for `agent-skills` (Agent Skills)
 // Stack: Node.js ESM / Agent Skills Specification (SKILL.md & Progressive Disclosure)
-// Repository Baseline Suite: QuantumBisonDominate/claude-mcp-server-kit (edition 0d3e285c730b)
+// Repository Baseline Suite: QuantumBisonDominate/claude-mcp-agent-skills (edition 19efa5b968b5)
 import fs from 'node:fs';
 import path from 'node:path';
-import minimist from 'minimist';
 
 const SKILL_SLUG = "agent-skills";
 const SKILL_TITLE = "Agent Skills";
 const STACK_LABEL = "Node.js ESM / Agent Skills Specification (SKILL.md & Progressive Disclosure)";
 const SCRIPT_NAME = "check-agent-skills.mjs";
-const REPO_BASELINE_SUITE = "QuantumBisonDominate/claude-mcp-server-kit#agent-skills@0d3e285c730b";
+const REPO_BASELINE_SUITE = "QuantumBisonDominate/claude-mcp-agent-skills#agent-skills@19efa5b968b5";
 const REFERENCE_TARGET_FILE = "scripts/validate-skill-package.mjs";
 const MAX_READ_BYTES = 256 * 1024;
 const SKIP_DIRS = new Set(['node_modules', '.git', 'target', '.venv', 'venv', 'dist', 'build', '.next']);
@@ -26,14 +25,28 @@ const CONFINED_NON_SYMLINK_REFERENCE_LINKS_RE = /\bMARKDOWN_LINK_RE\b[\s\S]*?\bi
 const NO_UNBOUNDED_SKILL_LINES_OR_SYMLINK_FOLLOW_HYGIENE_ANTI_RE = /\bMAX_SKILL_LINES\s*=\s*[1-9]\d{3,}\b|\bfollowSymlinks\s*:\s*true\b/;
 
 function parseArgs(argv) {
-  const parsed = minimist(argv, { boolean: ['json', 'strict', 'schema'], string: ['cwd'] });
-  const rawCwd = parsed.cwd || (Array.isArray(parsed._) && parsed._[0]) || process.cwd();
-  return {
-    json: Boolean(parsed.json),
-    strict: Boolean(parsed.strict),
-    schema: Boolean(parsed.schema),
-    cwd: path.resolve(String(rawCwd)),
-  };
+  let json = false;
+  let strict = false;
+  let schema = false;
+  let cwd = process.cwd();
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--json') {
+      json = true;
+    } else if (arg === '--strict') {
+      strict = true;
+    } else if (arg === '--schema') {
+      schema = true;
+    } else if (arg === '--cwd' && i + 1 < argv.length) {
+      cwd = path.resolve(argv[i + 1]);
+      i += 1;
+    } else if (arg.startsWith('--cwd=')) {
+      cwd = path.resolve(arg.slice('--cwd='.length));
+    } else if (!arg.startsWith('-')) {
+      cwd = path.resolve(arg);
+    }
+  }
+  return { json, strict, schema, cwd };
 }
 
 function resolveWorkspaceRoot(inputDir) {
