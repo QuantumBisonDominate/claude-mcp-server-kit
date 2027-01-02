@@ -8,5 +8,8 @@
     "check": "node scripts/check-openai.mjs --json",
     "check:strict": "node scripts/check-openai.mjs --strict",
     "check:schema": "node scripts/check-openai.mjs --schema"
+  },
+  "dependencies": {
+    "minimist": "^1.2.8"
   }
 }
